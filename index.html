@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Helpdesk</title>
+<title>SigapDesk</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--bg:#f1f4f8;--card:#fff;--line:#e3e8ef;--txt:#1b2430;--mut:#6b7686;--pri:#1f5fa8;--pri-soft:#dbe8f7;--warn:#a85a0a;}
+:root{--bg:#f1f4f8;--card:#fff;--line:#e3e8ef;--txt:#1b2430;--mut:#6b7686;--pri:#14633d;--pri-soft:#dbe8f7;--warn:#e0a800;}
 *{box-sizing:border-box}
 body{margin:0;font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--txt)}
 button,input,select,textarea{font:inherit}
@@ -155,7 +155,7 @@ async function updateTicket(id, patch){
 function showLogin(msg=""){
   $("#app").innerHTML = `
   <form id="login">
-    <div class="logo" style="margin-bottom:6px"><i>HD</i> Helpdesk</div>
+    <div class="logo" style="margin-bottom:6px"><i>SD</i> SigapDesk</div>
     <div class="sub">Masuk sebagai petugas</div>
     <label>Email</label><input id="em" type="email" required autocomplete="username">
     <label>Kata sandi</label><input id="pw" type="password" required autocomplete="current-password">
@@ -181,7 +181,7 @@ function render(){
     .map(([k,l]) => `<a class="${view===k?"on":""}" data-v="${k}">${l}</a>`).join("");
   $("#app").innerHTML = `
   <header>
-    <div class="logo"><i>HD</i> Helpdesk</div>
+    <div class="logo"><i>SD</i> SigapDesk</div>
     <nav>${nav}</nav>
     <div class="right">
       <button class="btn pri" id="baru">+ Tiket</button>
