@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Helpdesk</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#f1f4f8;--card:#fff;--line:#e3e8ef;--txt:#1b2430;--mut:#6b7686;--pri:#1f5fa8;--pri-soft:#dbe8f7;--warn:#a85a0a;}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--txt)}
+button,input,select,textarea{font:inherit}
+header{background:var(--card);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:16px;padding:10px 24px;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+.logo{display:flex;align-items:center;gap:8px;font-weight:700;font-size:16px}
+.logo i{background:var(--pri);color:#fff;font-style:normal;font-size:11px;width:32px;height:32px;border-radius:9px;display:grid;place-items:center}
+nav{display:flex;gap:4px;margin:0 auto}
+nav a{padding:8px 16px;border-radius:8px;color:var(--mut);font-weight:600;text-decoration:none;cursor:pointer}
+nav a.on{background:var(--pri-soft);color:var(--pri)}
+.right{display:flex;align-items:center;gap:10px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;cursor:pointer;font-weight:600}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#2e9e5b;margin-right:6px}
+.dot.off{background:#9aa3af}
+main{max-width:1280px;margin:0 auto;padding:24px}
+h1{margin:0 0 16px;font-size:24px}
+.bar{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.tabs{display:flex;background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex-wrap:wrap}
+.tabs button{border:0;background:#fff;padding:9px 14px;cursor:pointer;font-weight:600;color:var(--txt)}
+.tabs button.on{background:var(--pri-soft);color:var(--pri)}
+.bar select,.bar input{border:1px solid var(--line);border-radius:8px;padding:9px 12px;background:#fff}
+.bar input{flex:1;min-width:200px}
+.tbl{background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.row{display:grid;grid-template-columns:3fr 1.4fr .8fr .9fr 1.1fr 1.3fr 1fr;gap:12px;padding:12px 16px;border-top:1px solid var(--line);align-items:center;cursor:pointer;border-left:4px solid var(--warn)}
+.row.head{background:#f7f9fb;border-top:0;border-left-color:transparent;font-size:11px;letter-spacing:.06em;color:var(--mut);font-weight:700;cursor:default}
+.row:not(.head):hover{background:#f7fafe}
+.kode{font:700 12px ui-monospace,Menlo,monospace}
+.lv{background:var(--warn);color:#fff;border-radius:4px;padding:0 5px;font-size:11px;font-weight:700;margin-left:4px}
+.sub{color:var(--mut);font-size:12px}
+.judul{font-weight:600}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:11px;font-weight:700}
+.p-rendah{background:#e6f4ea;color:#1e7a3a}.p-sedang{background:#e8e8fb;color:#4a4aa8}.p-tinggi{background:#fdecd0;color:#a85a0a}.p-kritis{background:#fbdada;color:#b42318}
+.s{background:var(--pri-soft);color:var(--pri)}
+.prog{height:5px;background:#e9edf2;border-radius:9px;margin-top:5px;overflow:hidden}
+.prog b{display:block;height:100%;background:var(--warn)}
+.prog.over b{background:#b42318}
+.mono{font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.empty{padding:40px;text-align:center;color:var(--mut)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:20px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px}
+.card .n{font-size:30px;font-weight:700}
+.card .l{color:var(--mut);font-weight:600}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hb{display:flex;align-items:center;gap:10px;margin:8px 0}
+.hb span:first-child{width:110px;color:var(--mut)}
+.hb div{flex:1;height:10px;background:#e9edf2;border-radius:9px;overflow:hidden}
+.hb b{display:block;height:100%;background:var(--pri)}
+.kan{display:grid;grid-template-columns:repeat(5,minmax(210px,1fr));gap:12px;overflow-x:auto}
+.col{background:#e8edf3;border-radius:10px;padding:10px;min-height:300px}
+.col h3{margin:2px 4px 10px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);display:flex;justify-content:space-between}
+.col.over{outline:2px dashed var(--pri)}
+.kc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:8px;cursor:grab}
+dialog{border:0;border-radius:12px;padding:0;width:min(640px,94vw);box-shadow:0 20px 60px #0004}
+dialog::backdrop{background:#0006}
+.dlg{padding:22px}
+.dlg h2{margin:0 0 14px}
+.f{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.f label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:12px;color:var(--mut)}
+.f label.w{grid-column:1/-1}
+.f input,.f select,.f textarea{border:1px solid var(--line);border-radius:8px;padding:9px 10px;color:var(--txt);font-weight:400;font-size:14px}
+.acts{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+#login{max-width:360px;margin:12vh auto;background:#fff;border:1px solid var(--line);border-radius:12px;padding:28px}
+#login label{display:block;margin:10px 0 4px;font-weight:600}
+#login input{width:100%;border:1px solid var(--line);border-radius:8px;padding:10px}
+.err{color:#b42318;margin-top:10px}
+@media(max-width:900px){.row{grid-template-columns:1fr 1fr}.row.head{display:none}.two{grid-template-columns:1fr}nav{order:3;width:100%;margin:0;overflow-x:auto}}
+</style>
+</head>
+<body>
+
+<!-- ====== KONFIGURASI: isi dari Supabase > Project Settings > API ====== -->
+<script>
+const SUPABASE_URL = "https://gttwmakfcumcgvovxmwg.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_oHLnts4ZLh2JOCBKIFWiLg_m0jLEfDv";
+// Target SLA (jam) per prioritas. Eskalasi L2 = 1,5 x target respon.
+const SLA = {
+  rendah: {respon: 48, selesai: 120},
+  sedang: {respon: 24, selesai: 72},
+  tinggi: {respon: 12, selesai: 24},
+  kritis: {respon: 4,  selesai: 8}
+};
+const KATEGORI = ["Aplikasi / ERP","Laptop / PC","Jaringan / Internet","Printer","Akun / Akses","Lainnya"];
+const KANAL = ["telepon","datang langsung","email","whatsapp","lainnya"];
+</script>
+
+<div id="app"></div>
+
+<dialog id="dlg"></dialog>
+
+<script>
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const H = 3600e3;
+const STATUS = {baru:"Baru", ditugaskan:"Ditugaskan", diproses:"Diproses", menunggu:"Menunggu", selesai:"Selesai"};
+const PRIO = {rendah:"Rendah", sedang:"Sedang", tinggi:"Tinggi", kritis:"Kritis"};
+
+let me = null, profiles = [], tickets = [];
+let view = "tiket", filter = "aktif", prioFilter = "", q = "";
+
+/* ---------- util waktu & SLA ---------- */
+function dur(ms){
+  ms = Math.max(0, ms);
+  const m = Math.floor(ms/60000), h = Math.floor(m/60);
+  if (h >= 24) return `${Math.floor(h/24)} hr ${h%24}j`;
+  return `${h}j ${m%60}m`;
+}
+function tgl(d){
+  return new Date(d).toLocaleString("id-ID",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",hour12:false}).replace(":",".");
+}
+const aktif = t => t.status !== "selesai";
+function sla(t){
+  const c = SLA[t.prioritas], now = Date.now(), start = new Date(t.created_at).getTime();
+  const responTarget = c.respon*H, l2 = responTarget*1.5;
+  const responEnd = t.respon_at ? new Date(t.respon_at).getTime() : now;
+  const waiting = responEnd - start;
+  const due = start + c.selesai*H;
+  return {waiting, l2, responTarget, due, sisa: due-now, lewat: aktif(t) && now > due,
+          eskalasi: aktif(t) && (t.level === "L2" || (!t.respon_at && waiting >= l2))};
+}
+const nama = id => (profiles.find(p => p.id === id)||{}).nama || "";
+
+/* ---------- data ---------- */
+async function load(){
+  const [p, t] = await Promise.all([
+    sb.from("profiles").select("*").order("nama"),
+    sb.from("tickets").select("*").order("created_at",{ascending:false})
+  ]);
+  if (p.error || t.error){ alert("Gagal memuat data: " + (p.error||t.error).message); return; }
+  profiles = p.data; tickets = t.data;
+  me = profiles.find(x => x.id === me.id) || me;
+  render();
+}
+async function updateTicket(id, patch){
+  const t = tickets.find(x => x.id === id);
+  if (patch.status === "diproses" && !t.respon_at) patch.respon_at = new Date().toISOString();
+  if (patch.status === "selesai") patch.resolved_at = new Date().toISOString();
+  if (patch.status && patch.status !== "selesai") patch.resolved_at = null;
+  if (patch.petugas_id && t.status === "baru" && !patch.status) patch.status = "ditugaskan";
+  const {error} = await sb.from("tickets").update(patch).eq("id", id);
+  if (error) alert("Gagal menyimpan: " + error.message);
+  await load();
+}
+
+/* ---------- login ---------- */
+function showLogin(msg=""){
+  $("#app").innerHTML = `
+  <form id="login">
+    <div class="logo" style="margin-bottom:6px"><i>HD</i> Helpdesk</div>
+    <div class="sub">Masuk sebagai petugas</div>
+    <label>Email</label><input id="em" type="email" required autocomplete="username">
+    <label>Kata sandi</label><input id="pw" type="password" required autocomplete="current-password">
+    <button class="btn pri" style="width:100%;margin-top:16px;padding:10px">Masuk</button>
+    <div class="err">${esc(msg)}</div>
+  </form>`;
+  $("#login").onsubmit = async e => {
+    e.preventDefault();
+    const {error} = await sb.auth.signInWithPassword({email:$("#em").value, password:$("#pw").value});
+    if (error) showLogin("Email atau kata sandi salah."); else start();
+  };
+}
+async function start(){
+  const {data:{session}} = await sb.auth.getSession();
+  if (!session) return showLogin();
+  me = {id: session.user.id, nama: session.user.email};
+  await load();
+}
+
+/* ---------- render ---------- */
+function render(){
+  const nav = [["dashboard","Dashboard"],["kanban","Kanban"],["tiket","Tiket"]]
+    .map(([k,l]) => `<a class="${view===k?"on":""}" data-v="${k}">${l}</a>`).join("");
+  $("#app").innerHTML = `
+  <header>
+    <div class="logo"><i>HD</i> Helpdesk</div>
+    <nav>${nav}</nav>
+    <div class="right">
+      <button class="btn pri" id="baru">+ Tiket</button>
+      <button class="btn" id="avail"><span class="dot ${me.tersedia?"":"off"}"></span>${me.tersedia?"Tersedia":"Tidak tersedia"}</button>
+      <span>${esc(me.nama)} <span class="sub">· ${esc(me.role||"Petugas")}</span></span>
+      <button class="btn" id="out">Keluar</button>
+    </div>
+  </header>
+  <main>${view==="dashboard"?dashboard():view==="kanban"?kanban():tiket()}</main>`;
+  document.querySelectorAll("nav a").forEach(a => a.onclick = () => { view = a.dataset.v; render(); });
+  $("#baru").onclick = formBaru;
+  $("#out").onclick = async () => { await sb.auth.signOut(); showLogin(); };
+  $("#avail").onclick = async () => {
+    await sb.from("profiles").update({tersedia: !me.tersedia}).eq("id", me.id); load();
+  };
+  if (view==="tiket") bindTiket();
+  if (view==="kanban") bindKanban();
+}
+
+/* ---------- Tiket ---------- */
+const FILTERS = [["aktif","Aktif"],["saya","Tugas saya"],["tanpa","Tanpa petugas"],["eskalasi","Dieskalasi"],
+  ["lewat","Lewat SLA"],["selesai","Selesai"],["laporan","Laporan saya"],["semua","Semua"]];
+function pass(t){
+  const s = sla(t);
+  const f = {aktif:aktif(t), saya:aktif(t)&&t.petugas_id===me.id, tanpa:aktif(t)&&!t.petugas_id,
+    eskalasi:s.eskalasi, lewat:s.lewat, selesai:!aktif(t), laporan:t.created_by===me.id, semua:true}[filter];
+  if (!f) return false;
+  if (prioFilter && t.prioritas !== prioFilter) return false;
+  if (q){
+    const hay = [t.kode,t.judul,t.pelapor_nama,t.pelapor_kontak].join(" ").toLowerCase();
+    if (!hay.includes(q.toLowerCase())) return false;
+  }
+  return true;
+}
+function tiket(){
+  const rows = tickets.filter(pass).map(t => {
+    const s = sla(t), pct = Math.min(100, s.waiting/s.l2*100);
+    return `<div class="row" data-id="${t.id}">
+      <div><span class="kode">${esc(t.kode)}</span><span class="lv">${t.level}</span>
+        <div class="judul">${esc(t.judul)}</div>
+        <div class="sub">${esc(t.kategori)} · ${esc(t.kanal)}</div></div>
+      <div>${esc(t.pelapor_nama)}<div class="sub">${tgl(t.created_at)}</div></div>
+      <div><span class="pill p-${t.prioritas}">${PRIO[t.prioritas]}</span></div>
+      <div><span class="pill s">${STATUS[t.status]}</span></div>
+      <div>${esc(nama(t.petugas_id))||'<span class="sub">—</span>'}</div>
+      <div><span class="mono">${dur(s.waiting)} / L2 ${dur(s.l2)}</span>
+        <div class="prog ${s.waiting>=s.l2?"over":""}"><b style="width:${pct}%"></b></div></div>
+      <div class="sub" style="text-align:right">${!aktif(t)?"selesai":s.sisa>=0?"sisa "+dur(s.sisa):'<b style="color:#b42318">lewat '+dur(-s.sisa)+"</b>"}</div>
+    </div>`;
+  }).join("");
+  return `<h1>Tiket</h1>
+  <div class="bar">
+    <div class="tabs">${FILTERS.map(([k,l])=>`<button data-f="${k}" class="${filter===k?"on":""}">${l}</button>`).join("")}</div>
+    <select id="pf"><option value="">Semua prioritas</option>${Object.entries(PRIO).map(([k,l])=>`<option value="${k}" ${prioFilter===k?"selected":""}>${l}</option>`).join("")}</select>
+    <input id="q" placeholder="Cari kode, perihal, nama atau kontak pelapor" value="${esc(q)}">
+  </div>
+  <div class="tbl">
+    <div class="row head"><div>TIKET</div><div>PELAPOR</div><div>PRIORITAS</div><div>STATUS</div><div>PETUGAS</div><div>MENUNGGU RESPON</div><div style="text-align:right">SLA SELESAI</div></div>
+    ${rows || '<div class="empty">Tidak ada tiket.</div>'}
+  </div>`;
+}
+function bindTiket(){
+  document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => { filter = b.dataset.f; render(); });
+  $("#pf").onchange = e => { prioFilter = e.target.value; render(); };
+  $("#q").oninput = e => {
+    q = e.target.value; const pos = e.target.selectionStart; render();
+    const i = $("#q"); i.focus(); i.setSelectionRange(pos,pos);
+  };
+  document.querySelectorAll(".row[data-id]").forEach(r => r.onclick = () => detail(r.dataset.id));
+}
+
+/* ---------- Dashboard ---------- */
+function dashboard(){
+  const A = tickets.filter(aktif), today = new Date().toDateString();
+  const selesaiHariIni = tickets.filter(t => t.resolved_at && new Date(t.resolved_at).toDateString()===today).length;
+  const card = (n,l) => `<div class="card"><div class="n">${n}</div><div class="l">${l}</div></div>`;
+  const group = (items, key, labels) => {
+    const c = {}; items.forEach(t => c[t[key]] = (c[t[key]]||0)+1);
+    const max = Math.max(1, ...Object.values(c));
+    return Object.entries(c).sort((a,b)=>b[1]-a[1]).map(([k,v]) =>
+      `<div class="hb"><span>${esc(labels?labels[k]:k)}</span><div><b style="width:${v/max*100}%"></b></div><span>${v}</span></div>`).join("") || '<div class="sub">Belum ada data.</div>';
+  };
+  return `<h1>Dashboard</h1>
+  <div class="cards">
+    ${card(A.length,"Tiket aktif")}
+    ${card(A.filter(t=>!t.petugas_id).length,"Tanpa petugas")}
+    ${card(A.filter(t=>sla(t).eskalasi).length,"Dieskalasi")}
+    ${card(A.filter(t=>sla(t).lewat).length,"Lewat SLA")}
+    ${card(selesaiHariIni,"Selesai hari ini")}
+  </div>
+  <div class="two">
+    <div class="card"><b>Tiket aktif per prioritas</b>${group(A,"prioritas",PRIO)}</div>
+    <div class="card"><b>Tiket aktif per kategori</b>${group(A,"kategori")}</div>
+    <div class="card"><b>Tiket aktif per status</b>${group(A,"status",STATUS)}</div>
+    <div class="card"><b>Beban petugas (aktif)</b>${
+      (()=>{const c={};A.forEach(t=>{const n=nama(t.petugas_id)||"(belum ditugaskan)";c[n]=(c[n]||0)+1});
+      const max=Math.max(1,...Object.values(c));
+      return Object.entries(c).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="hb"><span>${esc(k)}</span><div><b style="width:${v/max*100}%"></b></div><span>${v}</span></div>`).join("")||'<div class="sub">Belum ada data.</div>';})()}</div>
+  </div>`;
+}
+
+/* ---------- Kanban ---------- */
+function kanban(){
+  const cols = Object.entries(STATUS).map(([k,l]) => {
+    const items = tickets.filter(t => t.status===k && (k!=="selesai" || (Date.now()-new Date(t.resolved_at||t.created_at))<7*24*H));
+    return `<div class="col" data-s="${k}"><h3><span>${l}</span><span>${items.length}</span></h3>${
+      items.map(t => `<div class="kc" draggable="true" data-id="${t.id}">
+        <span class="kode">${esc(t.kode)}</span> <span class="pill p-${t.prioritas}">${PRIO[t.prioritas]}</span>
+        <div class="judul" style="margin:4px 0">${esc(t.judul)}</div>
+        <div class="sub">${esc(t.pelapor_nama)} · ${esc(nama(t.petugas_id))||"tanpa petugas"}</div></div>`).join("")}</div>`;
+  }).join("");
+  return `<h1>Kanban</h1><div class="sub" style="margin:-8px 0 12px">Seret kartu untuk mengubah status. Kolom Selesai menampilkan 7 hari terakhir.</div><div class="kan">${cols}</div>`;
+}
+function bindKanban(){
+  document.querySelectorAll(".kc").forEach(c => {
+    c.ondragstart = e => e.dataTransfer.setData("text/plain", c.dataset.id);
+    c.onclick = () => detail(c.dataset.id);
+  });
+  document.querySelectorAll(".col").forEach(col => {
+    col.ondragover = e => { e.preventDefault(); col.classList.add("over"); };
+    col.ondragleave = () => col.classList.remove("over");
+    col.ondrop = e => {
+      e.preventDefault(); col.classList.remove("over");
+      const id = e.dataTransfer.getData("text/plain"), t = tickets.find(x => x.id===id);
+      if (t && t.status !== col.dataset.s) updateTicket(id, {status: col.dataset.s});
+    };
+  });
+}
+
+/* ---------- Form tiket baru & detail ---------- */
+const opt = (arr, sel) => arr.map(v => `<option ${v===sel?"selected":""}>${esc(v)}</option>`).join("");
+const petugasOpt = sel => `<option value="">— belum ditugaskan —</option>` +
+  profiles.map(p => `<option value="${p.id}" ${p.id===sel?"selected":""}>${esc(p.nama)}${p.tersedia?"":" (tidak tersedia)"}</option>`).join("");
+
+function formBaru(){
+  const d = $("#dlg");
+  d.innerHTML = `<form class="dlg" id="fb"><h2>Tiket baru</h2><div class="f">
+    <label class="w">Perihal<input name="judul" required maxlength="200"></label>
+    <label class="w">Deskripsi<textarea name="deskripsi" rows="3"></textarea></label>
+    <label>Nama pelapor<input name="pelapor_nama" required></label>
+    <label>Kontak pelapor (HP / email)<input name="pelapor_kontak"></label>
+    <label>Kategori<select name="kategori">${opt(KATEGORI)}</select></label>
+    <label>Kanal<select name="kanal">${opt(KANAL)}</select></label>
+    <label>Prioritas<select name="prioritas">${Object.entries(PRIO).map(([k,l])=>`<option value="${k}" ${k==="sedang"?"selected":""}>${l}</option>`).join("")}</select></label>
+    <label>Petugas<select name="petugas_id">${petugasOpt(me.id)}</select></label>
+  </div><div class="acts"><button type="button" class="btn" id="batal">Batal</button><button class="btn pri">Simpan</button></div></form>`;
+  d.showModal();
+  $("#batal").onclick = () => d.close();
+  $("#fb").onsubmit = async e => {
+    e.preventDefault();
+    const v = Object.fromEntries(new FormData(e.target));
+    v.petugas_id = v.petugas_id || null;
+    v.status = v.petugas_id ? "ditugaskan" : "baru";
+    const {error} = await sb.from("tickets").insert(v);
+    if (error) return alert("Gagal menyimpan: " + error.message);
+    d.close(); filter = "aktif"; view = "tiket"; load();
+  };
+}
+
+function detail(id){
+  const t = tickets.find(x => x.id===id), s = sla(t), d = $("#dlg");
+  d.innerHTML = `<form class="dlg" id="fd">
+    <h2><span class="kode">${esc(t.kode)}</span> <span class="lv">${t.level}</span></h2>
+    <div class="judul" style="font-size:16px">${esc(t.judul)}</div>
+    <p style="white-space:pre-wrap">${esc(t.deskripsi)||'<span class="sub">Tanpa deskripsi.</span>'}</p>
+    <div class="sub" style="margin-bottom:12px">Pelapor: ${esc(t.pelapor_nama)} ${t.pelapor_kontak?"("+esc(t.pelapor_kontak)+")":""} · ${esc(t.kategori)} · ${esc(t.kanal)} · dibuat ${tgl(t.created_at)} · tenggat ${tgl(s.due)}</div>
+    <div class="f">
+      <label>Status<select name="status">${Object.entries(STATUS).map(([k,l])=>`<option value="${k}" ${k===t.status?"selected":""}>${l}</option>`).join("")}</select></label>
+      <label>Petugas<select name="petugas_id">${petugasOpt(t.petugas_id)}</select></label>
+      <label>Prioritas<select name="prioritas">${Object.entries(PRIO).map(([k,l])=>`<option value="${k}" ${k===t.prioritas?"selected":""}>${l}</option>`).join("")}</select></label>
+      <label>Level<select name="level"><option ${t.level==="L1"?"selected":""}>L1</option><option ${t.level==="L2"?"selected":""}>L2</option></select></label>
+      <label class="w">Catatan penanganan<textarea name="catatan" rows="3">${esc(t.catatan)}</textarea></label>
+    </div>
+    <div class="acts"><button type="button" class="btn" id="tutup">Tutup</button><button class="btn pri">Simpan</button></div></form>`;
+  d.showModal();
+  $("#tutup").onclick = () => d.close();
+  $("#fd").onsubmit = async e => {
+    e.preventDefault();
+    const v = Object.fromEntries(new FormData(e.target));
+    v.petugas_id = v.petugas_id || null;
+    d.close(); await updateTicket(id, v);
+  };
+}
+
+setInterval(() => { if (me && !$("#dlg").open) render(); }, 60000);
+start();
+</script>
+</body>
+</html>
